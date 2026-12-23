@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  SERVICE_PROVIDER
+}
+
+enum ProviderAvailability {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String                 @id @default(uuid()) @db.Uuid
+  email        String                 @unique
+  passwordHash String                 @map("password_hash")
+  name         String
+  role          UserRole
+  availability  ProviderAvailability?
+  lastLatitude  Decimal?               @map("last_latitude") @db.Decimal(9, 6)
+  lastLongitude Decimal?               @map("last_longitude") @db.Decimal(9, 6)
+  createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+
+  customerRequests ServiceRequest[] @relation("CustomerRequests")
+  assignedRequests ServiceRequest[] @relation("AssignedProviderRequests")
+
+  @@map("users")
+}
+
+model ServiceRequest {
+  id                  String        @id @default(uuid()) @db.Uuid
+  customerId          String        @map("customer_id") @db.Uuid
+  assignedProviderId  String?       @map("assigned_provider_id") @db.Uuid
+  status              RequestStatus @default(PENDING)
+  pickupLatitude      Decimal       @map("pickup_latitude") @db.Decimal(9, 6)
+  pickupLongitude     Decimal       @map("pickup_longitude") @db.Decimal(9, 6)
+  destinationLatitude Decimal       @map("destination_latitude") @db.Decimal(9, 6)
+  destinationLongitude Decimal      @map("destination_longitude") @db.Decimal(9, 6)
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  customer         User  @relation("CustomerRequests", fields: [customerId], references: [id])
+  assignedProvider User? @relation("AssignedProviderRequests", fields: [assignedProviderId], references: [id])
+
+  @@index([customerId])
+  @@index([assignedProviderId])
+  @@index([status])
+  @@map("service_requests")
+}

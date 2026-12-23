@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.env
+.env.test
+*.log
+.DS_Store
+.idea
+.vscode
+prisma/*.db
+*.tsbuildinfo
+tsconfig.build.tsbuildinfo
+BE-ASMT-001_Backend_Developer_Technical_Assessment.docx
